@@ -56,14 +56,18 @@ public class ContractExcelService {
             if (ownerId != null) {
                 Sheet owned = book.createSheet("TinCuaToi");
                 writeRow(owned.createRow(0), List.of("Mã tin", "Tiêu đề", "Địa chỉ", "Kiểm duyệt", "Cho thuê"));
-                for (var l : listings.getMyListings(ownerId)) writeRow(owned.createRow(owned.getLastRowNum() + 1), Arrays.asList(l.getId(), l.getTitle(), l.getAddress(), l.getApprovalStatus(), l.getRentalStatus()));
+                for (var l : listings.getMyListings(ownerId)) {
+                    if (ContractService.isLandlordPoster(l.getPosterType())) {
+                        writeRow(owned.createRow(owned.getLastRowNum() + 1), Arrays.asList(l.getId(), l.getTitle(), l.getAddress(), l.getApprovalStatus(), l.getRentalStatus()));
+                    }
+                }
                 style(book, owned, 5);
             }
             Sheet help = book.createSheet("HuongDan");
             List<String> notes = List.of(
                 "Nhập dữ liệu vào sheet HopDong, không sửa hàng tiêu đề. Tối đa 500 dòng, 5 MB, chỉ nhận .xlsx.",
                 "Mỗi dòng tạo hợp đồng DRAFT chờ người thuê xác nhận, không tự có hiệu lực. Không dùng để cập nhật hoặc ký hợp đồng cũ.",
-                "Mã tin phải thuộc chủ nhà đang đăng nhập, đã duyệt, còn trống và chưa có hợp đồng DRAFT/ACTIVE. Tra sheet TinCuaToi trong file mẫu.",
+                "Mã tin phải thuộc tài khoản đang đăng nhập, đăng với tư cách Cá nhân (Chủ nhà), đã duyệt, còn trống và chưa có hợp đồng DRAFT/ACTIVE. Tra sheet TinCuaToi trong file mẫu.",
                 "Người thuê phải có tài khoản hợp lệ trong hệ thống. Định dạng cột Điện thoại và Giấy tờ là Text để giữ số 0 đầu.",
                 "Ngày nhập dạng yyyy-MM-dd (ví dụ 2027-01-01), hoặc ô ngày Excel. Ngày kết thúc phải sau ngày bắt đầu và ngày hiện tại.",
                 "Các cột từ Mã tin đến Chi phí nước đều bắt buộc, trừ Ghi chú. Tiền thuê > 0, tiền cọc >= 0, đơn vị VND, không kèm dấu phân cách hàng nghìn.",

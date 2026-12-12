@@ -145,7 +145,14 @@ class ProfileView extends StatelessWidget {
       maxWidth: AppLayout.formWidth,
       child: BlocConsumer<ProfileBloc, ProfileState>(
         listener: (context, state) {
-          if (state is ProfileAvatarUploadError) {
+          if (state is ProfilePhoneSaved) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Đã cập nhật số điện thoại.')),
+            );
+          } else if (state is ProfilePhoneSaveError) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(state.message)));
+          } else if (state is ProfileAvatarUploadError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
@@ -614,12 +621,13 @@ class ProfileView extends StatelessWidget {
     if (context.mounted) context.read<ProfileBloc>().add(FetchProfileEvent());
   }
 
-  void _personalInfo(BuildContext context, UserProfile profile) {
-    showModalBottomSheet<void>(
+  Future<void> _personalInfo(BuildContext context, UserProfile profile) async {
+    final bloc = context.read<ProfileBloc>();
+    final editPhone = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => SafeArea(
+      builder: (sheetContext) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           child: Column(
@@ -640,6 +648,15 @@ class ProfileView extends StatelessWidget {
                 subtitle: SelectableText(
                   profile.phoneNumber ?? 'Chưa cập nhật',
                 ),
+                trailing: IconButton(
+                  tooltip: 'Sửa số điện thoại',
+                  icon: const Icon(Symbols.edit),
+                  onPressed:
+                      bloc.state is ProfilePhoneSaving ||
+                          bloc.state is ProfileAvatarUploading
+                      ? null
+                      : () => Navigator.pop(sheetContext, true),
+                ),
               ),
               ListTile(
                 title: const Text('Email'),
@@ -650,6 +667,51 @@ class ProfileView extends StatelessWidget {
         ),
       ),
     );
+    if (editPhone != true || !context.mounted) return;
+
+    final form = GlobalKey<FormState>();
+    var phoneNumber = profile.phoneNumber ?? '';
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cập nhật số điện thoại'),
+        content: Form(
+          key: form,
+          child: TextFormField(
+            initialValue: phoneNumber,
+            autofocus: true,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(labelText: 'Số điện thoại'),
+            onSaved: (value) => phoneNumber = value!.trim(),
+            validator: (value) {
+              final phone = value?.trim() ?? '';
+              if (phone.length > 15 ||
+                  !RegExp(r'^\+?[0-9]{9,15}$').hasMatch(phone)) {
+                return 'Nhập ít nhất 9 chữ số, tối đa 15 ký tự kể cả dấu +.';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (form.currentState?.validate() != true) return;
+              form.currentState!.save();
+              Navigator.pop(dialogContext, phoneNumber);
+            },
+            child: const Text('Lưu'),
+          ),
+        ],
+      ),
+    );
+    if (updated != null && context.mounted) {
+      bloc.add(ChangePhoneNumberEvent(updated));
+    }
   }
 
   void _settings(BuildContext context) {

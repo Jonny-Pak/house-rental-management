@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../../../core/network/api_client.dart';
 import '../models/user_profile.dart';
 
 abstract class UserRemoteDataSource {
   Future<UserProfile> getProfile();
+  Future<UserProfile> updatePhoneNumber(String phoneNumber);
   Future<UserProfile> updateAvatar(String avatarUrl);
   Future<String> uploadImage(XFile file);
 }
@@ -19,6 +21,14 @@ class UserRemoteDataSourceImpl implements UserRemoteDataSource {
     final response = await _apiClient.get('/users/me');
     final data = response.data['data'] as Map<String, dynamic>;
     return UserProfile.fromJson(data);
+  }
+
+  @override
+  Future<UserProfile> updatePhoneNumber(String phoneNumber) async {
+    final response = await _apiClient.put('/users/me', {
+      'phoneNumber': phoneNumber,
+    });
+    return UserProfile.fromJson(response.data['data'] as Map<String, dynamic>);
   }
 
   @override

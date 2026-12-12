@@ -1,8 +1,6 @@
 import 'package:dio/dio.dart';
-
 import '../storage/token_storage.dart';
 
-/// Base URL trỏ tới Backend trên Render (hoặc ghi đè bằng --dart-define=API_BASE_URL=...)
 String get _baseUrl {
   const configuredUrl = String.fromEnvironment('API_BASE_URL');
   if (configuredUrl.isNotEmpty) return configuredUrl;

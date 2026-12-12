@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../../data/models/user_profile.dart';
 
 @immutable
@@ -16,6 +17,20 @@ class ProfileLoaded extends ProfileState {
 
 class ProfileAvatarUploading extends ProfileLoaded {
   ProfileAvatarUploading(super.profile);
+}
+
+class ProfilePhoneSaving extends ProfileLoaded {
+  ProfilePhoneSaving(super.profile);
+}
+
+class ProfilePhoneSaved extends ProfileLoaded {
+  ProfilePhoneSaved(super.profile);
+}
+
+class ProfilePhoneSaveError extends ProfileLoaded {
+  final String message;
+
+  ProfilePhoneSaveError(super.profile, this.message);
 }
 
 class ProfileError extends ProfileState {

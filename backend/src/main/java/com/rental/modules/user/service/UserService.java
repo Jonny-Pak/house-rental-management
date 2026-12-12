@@ -12,7 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.rental.modules.subscription.domain.entity.UserSubscription;
 import com.rental.modules.subscription.repository.UserSubscriptionRepository;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.util.StringUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional
@@ -49,16 +52,30 @@ public class UserService {
         if (StringUtils.hasText(request.getFullName())) {
             user.setFullName(request.getFullName());
         }
-        if (StringUtils.hasText(request.getPhoneNumber())) {
-            user.setPhoneNumber(request.getPhoneNumber());
+        String phone = request.getPhoneNumber();
+        boolean updatingPhone = StringUtils.hasText(phone);
+        if (updatingPhone) {
+            phone = phone.trim();
+            if (phone.length() > 15 || !phone.matches("\\+?[0-9]{9,15}")) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nhập ít nhất 9 chữ số, tối đa 15 ký tự kể cả dấu +.");
+            }
+            userRepository.findByPhoneNumber(phone)
+                    .filter(existing -> !existing.getUserId().equals(user.getUserId()))
+                    .ifPresent(existing -> {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT, "Số điện thoại đã được sử dụng.");
+                    });
+            user.setPhoneNumber(phone);
         }
         if (StringUtils.hasText(request.getAvatarUrl())) {
             user.setAvatarUrl(request.getAvatarUrl());
         }
 
-        User updatedUser = userRepository.save(user);
-
-        return mapToUserProfileResponse(updatedUser);
+        try {
+            return mapToUserProfileResponse(userRepository.saveAndFlush(user));
+        } catch (DataIntegrityViolationException exception) {
+            if (!updatingPhone) throw exception;
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Số điện thoại đã được sử dụng.", exception);
+        }
     }
 
     public UserProfileResponse updateAvatar(String email, UpdateAvatarRequest request) {

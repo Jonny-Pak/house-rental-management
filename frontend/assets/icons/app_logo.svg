@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#075B38"/>
+      <stop offset="1" stop-color="#10965A"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DDF6E8"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-20%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#003B23" flood-opacity=".22"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+  <circle cx="512" cy="490" r="405" fill="#FFFFFF" opacity=".045"/>
+  <g filter="url(#shadow)">
+    <path d="M512 112c-181 0-328 147-328 328 0 224 328 472 328 472s328-248 328-472c0-181-147-328-328-328Z" fill="url(#pin)"/>
+    <circle cx="512" cy="430" r="204" fill="#087445"/>
+    <path d="m326 432 186-151 186 151h-47v166H373V432h-47Z" fill="#FFFFFF"/>
+    <path d="M469 498h86v100h-86z" fill="#087445"/>
+    <path d="M405 459h51v48h-51zM568 459h51v48h-51z" fill="#A8E8C3"/>
+    <path d="M430 483h7m163 0h7" stroke="#087445" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>

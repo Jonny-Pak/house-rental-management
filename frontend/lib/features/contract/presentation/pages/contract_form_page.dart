@@ -63,6 +63,7 @@ class _ContractFormPageState extends State<ContractFormPage> {
           .fetchMyListings();
       final availableListings = <Listing>[];
       for (final listing in listings) {
+        if (listing.details['posterType'] != 'CA_NHAN') continue;
         final isCurrentListing = listing.id == _selectedListingId;
         final isApproved = listing.approvalStatus == 'APPROVED';
         final isAvailable = listing.rentalStatus == 'AVAILABLE';
@@ -71,7 +72,13 @@ class _ContractFormPageState extends State<ContractFormPage> {
         }
       }
       if (mounted) {
-        setState(() => _listings = availableListings);
+        setState(() {
+          _listings = availableListings;
+          if (!_listings.any((listing) => listing.id == _selectedListingId)) {
+            _selectedListingId = null;
+            _selectedTenantId = null;
+          }
+        });
       }
     } catch (e) {
       if (mounted) setState(() => _error = ListingRepository.errorMessage(e));
@@ -382,7 +389,9 @@ class _ContractFormPageState extends State<ContractFormPage> {
                     ),
                     const SizedBox(height: 16),
                     if (_listings.isEmpty) ...[
-                      const Text('Bạn chưa có tin đã duyệt đang cho thuê.'),
+                      const Text(
+                        'Bạn chưa có tin Cá nhân (Chủ nhà) đã duyệt và còn trống.',
+                      ),
                       TextButton(
                         onPressed: _load,
                         child: const Text('Tải lại'),

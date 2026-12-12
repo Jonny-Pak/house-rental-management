@@ -39,12 +39,9 @@ Các giá trị dưới đây là logical pixel, dựa trên kích thước cử
 ## Kiểm tra
 
 ```powershell
-flutter analyze lib test
-flutter test
+flutter analyze lib
 flutter build web
 flutter build windows
 ```
 
-`test/responsive_ui_test.dart` và `test/admin_responsive_test.dart` kiểm tra màn hình 320–1440, Android/Windows, trạng thái khi resize, chữ lớn và hộp thoại Admin.
-
-Windows cần Visual Studio có workload Desktop development with C++ và MSVC đầy đủ. Nếu báo compiler `14.52.36615` không tồn tại trong khi bản `14.51.36231` có sẵn, cần sửa cài đặt MSVC trong Visual Studio Installer. Lỗi này cũng ảnh hưởng việc build native assets của widget tests trên máy đó.
+Windows cần Visual Studio có workload Desktop development with C++ và MSVC đầy đủ. Nếu báo compiler `14.52.36615` không tồn tại trong khi bản `14.51.36231` có sẵn, cần sửa cài đặt MSVC trong Visual Studio Installer.

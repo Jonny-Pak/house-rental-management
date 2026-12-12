@@ -290,7 +290,14 @@ public class ContractService {
         if (!listing.getOwner().getUserId().equals(landlord.getUserId())) {
             throw error(HttpStatus.FORBIDDEN, "Bạn chỉ được tạo hợp đồng cho tin của mình.");
         }
+        if (!isLandlordPoster(listing.getPosterType())) {
+            throw error(HttpStatus.FORBIDDEN, "Chỉ tin đăng với tư cách Cá nhân (Chủ nhà) mới được dùng để tạo hợp đồng.");
+        }
         return listing;
+    }
+
+    static boolean isLandlordPoster(String posterType) {
+        return "CA_NHAN".equals(posterType);
     }
 
     private User getValidTenant(Long tenantId, User landlord) {
